@@ -1,0 +1,43 @@
+﻿경인로138번길 53 - 재료 출처
+
+
+
+[건물·거리·나무·벽돌 텍스처·표지판·실내] 직접 제작. 카카오맵 로드뷰(2025-12)와 스카이뷰는 눈으로만 참고했고 사진은 쓰지 않았습니다.
+
+[건물 배치 참고] (c) OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
+
+
+
+[차량·고양이·실외기 모델] Sketchfab (Objaverse 경유). 크기·재질·색을 고쳐 사용했습니다.
+
+- K5: "Kia Optima K5 2021 3d Modele" by rwwwewe, CC BY 4.0  https://sketchfab.com/3d-models/98b27f2c284146b7b64698f094c0f7d5
+
+- 포터 탑차: "Hyundai - Pother II (Bongo III)" by yunho98122810, CC BY 4.0  https://sketchfab.com/3d-models/3869c5bc8dff40ad97ee165ba31e0ee1
+
+- 투싼(바퀴는 K5에도 사용): "2015 Hyundai Tucson" by razor24, CC BY 4.0  https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589
+
+- 스포티지: "Kia Sportage (SL 2011-2014)" by farhad.Guli, CC BY 4.0  https://sketchfab.com/3d-models/f15205a444fb42f7a2ebf6765a36026a
+
+- 베뉴: "2020 Hyundai Venue" by carzgfx, CC BY-SA 4.0  https://sketchfab.com/3d-models/90472979c9a24f31a432b58c06381085
+
+- 고양이: "Sleeping Cat On The Bed 1 - 3D scan" by albentan2012, CC BY 4.0  https://sketchfab.com/3d-models/ae07a741be6944e8ba5e2657069d3aaf
+
+- 에어컨 실외기: "Air conditioner external unit | Game-ready model" by GhInko, CC BY 4.0  https://sketchfab.com/3d-models/b7a9a04e62144bdc85d5580e594b0b22
+
+  라이선스: https://creativecommons.org/licenses/by/4.0/  https://creativecommons.org/licenses/by-sa/4.0/
+
+
+
+[바닥·벽·나무껍질 텍스처, 하늘, 소품 모델] Poly Haven, CC0  https://polyhaven.com
+
+[나뭇잎 스캔] ambientCG LeafSet 011·015·027·028·030, CC0  https://ambientcg.com
+
+[효과음] OpenGameArt CC0: 100 CC0 SFX / 100 CC0 metal and wood SFX (rubberduck), Different steps (TinyWorlds), Fantozzi's Footsteps, Meow. 나머지는 직접 합성.
+
+[글꼴] 나눔고딕·나눔펜·검은고딕·도현, SIL Open Font License 1.1
+
+[엔진] Godot Engine 4.8, MIT  https://godotengine.org/license
+
+
+
+차량 번호판, 가게 이름, 간판, 안내문, 메뉴판과 모든 집 안 모습은 실제와 다른 가상의 것입니다.

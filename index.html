@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>경인로138번길 53</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #080809;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>html,body,canvas{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#status-text{color:#ddd;font:16px sans-serif;position:absolute;bottom:18%;width:100%;text-align:center}</style>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-text">불러오는 중… (처음에는 약 120MB를 받습니다)</div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+// 브라우저는 셰이더를 하나씩 컴파일하느라 첫 실행에 1~2분 멈출 수 있다. 게임을 내려받는 동안 게임이 쓸 화면(WebGL)에서
+// 같은 셰이더를 병렬로 미리 컴파일해 두고, 게임이 요청하면 완성품을 넘겨준다. 목록에 없는 셰이더는 원래 방식대로 처리한다.
+async function prewarm(onStep) {
+	const gl = document.getElementById('canvas').getContext('webgl2', { alpha: false, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+	const K = gl && gl.getExtension('KHR_parallel_shader_compile'); if (!K || !window.DecompressionStream) return;
+	for (const e of gl.getSupportedExtensions()) if (!/lose_context|debug/.test(e)) gl.getExtension(e);
+	const r = await fetch('shaders.bin'); if (!r.ok) return;
+	const d = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(), src = d.src.map((a) => a.map((i) => d.lines[i]).join('\n'));
+	const G = {}; for (const k of ['createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'attachShader', 'detachShader', 'linkProgram', 'getProgramParameter']) G[k] = gl[k].bind(gl);
+	const ready = new Map(), todo = d.prog.filter((p) => !p[2].length && !p[3]), run = [], all = todo.length; let done = 0;
+	const sh = (type, i) => { const s = G.createShader(type); G.shaderSource(s, src[i]); G.compileShader(s); return s; };
+	while (todo.length || run.length) {
+		while (todo.length && run.length < 8) {
+			const [v, f] = todo.shift(), p = gl.createProgram(); G.attachShader(p, sh(gl.VERTEX_SHADER, v)); G.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); G.linkProgram(p); run.push([p, v + '_' + f]);
+		}
+		await new Promise((ok) => setTimeout(ok, 15));
+		for (let i = run.length - 1; i >= 0; i--) if (gl.isContextLost() || G.getProgramParameter(run[i][0], K.COMPLETION_STATUS_KHR)) {
+			const [p, key] = run.splice(i, 1)[0]; if (G.getProgramParameter(p, gl.LINK_STATUS)) ready.set(key, p); onStep(++done, all);
+		}
+	}
+	// 게임 쪽 호출을 가로채 완성품으로 바꿔치기
+	const id = new Map(src.map((t, i) => [t, i])), S = new WeakMap(), P = new WeakMap(), W = new WeakMap();
+	gl.shaderSource = (s, t) => { S.set(s, { t, i: id.get(t) }); G.shaderSource(s, t); };
+	const lazy = (s) => { const q = S.get(s); return q && q.i !== undefined && !q.real; };
+	const real = (s) => { if (lazy(s)) { S.get(s).real = true; G.compileShader(s); } };
+	gl.compileShader = (s) => { if (!lazy(s)) G.compileShader(s); };
+	gl.getShaderParameter = (s, k) => (k === gl.COMPILE_STATUS && lazy(s) ? true : G.getShaderParameter(s, k));
+	gl.attachShader = (p, s) => { P.set(p, (P.get(p) || []).concat(s)); G.attachShader(p, s); };
+	gl.linkProgram = (p) => {
+		const a = P.get(p) || [], q = a.slice().sort((x, y) => G.getShaderParameter(y, gl.SHADER_TYPE) - G.getShaderParameter(x, gl.SHADER_TYPE)).map((s) => S.get(s).i), key = q.join('_');
+		if (a.length === 2 && ready.has(key)) { W.set(p, ready.get(key)); ready.delete(key); } else { a.forEach(real); G.linkProgram(p); }
+	};
+	for (const k of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getUniformLocation', 'getUniformBlockIndex', 'uniformBlockBinding', 'getAttribLocation', 'getActiveUniform', 'getActiveUniforms', 'getActiveUniformBlockParameter', 'getActiveUniformBlockName', 'getActiveAttrib', 'getFragDataLocation', 'validateProgram', 'getTransformFeedbackVarying', 'getUniform', 'getUniformIndices', 'isProgram', 'deleteProgram']) {
+		const f = gl[k].bind(gl); gl[k] = (p, ...a) => f((p && W.get(p)) || p, ...a);
+	}
+}
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":89310972,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		const opt = {
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		};
+		const text = document.getElementById('status-text'), warm = prewarm((n, all) => { text.textContent = `그래픽 준비 중… ${n}/${all} (처음 한 번만)`; }).catch(console.warn);
+		Object.assign(GODOT_CONFIG, opt); const game = new Engine(GODOT_CONFIG);
+		Promise.all([game.init('index'), game.preloadFile('index.pck', 'index.pck'), warm]).then(() => { text.textContent = '시작하는 중…'; return new Promise((ok) => setTimeout(ok, 60)); }).then(() => game.start({ args: ['--main-pack', 'index.pck'].concat(GODOT_CONFIG.args) })).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
