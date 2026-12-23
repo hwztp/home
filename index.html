@@ -106,7 +106,7 @@ body {
 		<div id="status">
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
-			<div id="status-text">불러오는 중… (처음에는 약 120MB를 받습니다)</div>
+			<div id="status-text">불러오는 중… (처음에는 약 100MB를 받습니다)</div>
 			<div id="status-notice"></div>
 		</div>
 
@@ -148,7 +148,7 @@ async function prewarm(onStep) {
 		const f = gl[k].bind(gl); gl[k] = (p, ...a) => f((p && W.get(p)) || p, ...a);
 	}
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":89310972,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":89311596,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
